@@ -8,6 +8,8 @@ Mifos® X Web App — the Angular 20 frontend for the Apache Fineract® financia
 
 Also read `AGENTS.md` and `skills/SKILL.md` — they contain must-follow contribution and UI-generation rules for AI agents. Coding style guides live in `docs/coding-guides/` (angular, typescript, html, sass, unit-tests).
 
+_Note:_ backend project at /Users/chanhengseang/Documents/repositories/fineract-kc24
+
 ## Commands
 
 ```bash
