@@ -27,6 +27,7 @@ interface Report {
   reportName: string;
   reportType: string;
   reportCategory: string;
+  useReport: boolean;
 }
 
 interface ReportGroup {
@@ -107,7 +108,8 @@ export class ReportsComponent implements OnInit {
   constructor() {
     this.router.routeReuseStrategy.shouldReuseRoute = () => false;
     this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { reports: Report[] }) => {
-      this.reportsData = data.reports ?? [];
+      // Reports with "Use Report" unticked stay manageable in Manage Reports but are hidden here.
+      this.reportsData = (data.reports ?? []).filter((r) => r.useReport);
     });
     this.routeCategory = this.route.snapshot.params['filter'];
   }
