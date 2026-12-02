@@ -13,6 +13,12 @@
       {{ 'labels.buttons.Dashboard' | translate }}
     </button>
   </div>
+  <div class="in-block" *mifosxHasPermission="'READ_DAYCLOSING'">
+    <button mat-raised-button color="primary" [routerLink]="['/day-closing']">
+      <fa-icon icon="calendar-check" class="m-r-10"></fa-icon>
+      {{ 'labels.dayClosing.title' | translate }}
+    </button>
+  </div>
 </div>
 
 <div class="container">

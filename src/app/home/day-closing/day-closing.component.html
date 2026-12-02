@@ -1,0 +1,175 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="day-closing">
+  <mat-card class="toolbar-card">
+    <mat-card-content class="toolbar">
+      <mat-form-field>
+        <mat-label>{{ 'labels.dayClosing.closingDate' | translate }}</mat-label>
+        <input
+          matInput
+          [matDatepicker]="closingDatePicker"
+          [max]="maxDate"
+          [formControl]="dateControl"
+          (dateChange)="reload()"
+        />
+        <mat-datepicker-toggle matSuffix [for]="closingDatePicker"></mat-datepicker-toggle>
+        <mat-datepicker #closingDatePicker></mat-datepicker>
+      </mat-form-field>
+      <button mat-raised-button color="primary" [disabled]="isLoading" (click)="reload()">
+        {{ 'labels.dayClosing.refresh' | translate }}
+      </button>
+    </mat-card-content>
+  </mat-card>
+
+  @if (isLoading) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  @if (data) {
+    @if (showCashHint) {
+      <div class="hint">{{ 'labels.dayClosing.cashHint' | translate }}</div>
+    }
+
+    <div class="checks">
+      <ng-container
+        *ngTemplateOutlet="
+          check;
+          context: {
+            title: 'labels.dayClosing.moneyOut',
+            loanLabel: 'labels.dayClosing.disbursed',
+            loan: data.disbursed,
+            accountLabel: 'labels.dayClosing.withdrawn',
+            account: data.withdrawn,
+            diff: data.outDifference,
+            lines: outChecks
+          }
+        "
+      ></ng-container>
+      <ng-container
+        *ngTemplateOutlet="
+          check;
+          context: {
+            title: 'labels.dayClosing.moneyIn',
+            loanLabel: 'labels.dayClosing.repaid',
+            loan: data.repaid,
+            accountLabel: 'labels.dayClosing.deposited',
+            account: data.deposited,
+            diff: data.inDifference,
+            lines: inChecks
+          }
+        "
+      ></ng-container>
+    </div>
+
+    <mat-card class="transactions-card">
+      <mat-card-content>
+        <h3>{{ 'labels.dayClosing.transactions' | translate }}</h3>
+        <mat-tab-group>
+          @for (section of sections; track section.key) {
+            <mat-tab [label]="(section.label | translate) + ' (' + rowsBySection[section.key].length + ')'">
+              @if (rowsBySection[section.key].length) {
+                <table mat-table [dataSource]="rowsBySection[section.key]" class="transactions">
+                  <ng-container matColumnDef="accountNo">
+                    <th mat-header-cell *matHeaderCellDef>{{ 'labels.dayClosing.account' | translate }}</th>
+                    <td mat-cell *matCellDef="let row">{{ row.accountNo }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="clientName">
+                    <th mat-header-cell *matHeaderCellDef>{{ 'labels.dayClosing.client' | translate }}</th>
+                    <td mat-cell *matCellDef="let row">{{ row.clientName }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="paymentTypeName">
+                    <th mat-header-cell *matHeaderCellDef>{{ 'labels.dayClosing.paymentType' | translate }}</th>
+                    <td mat-cell *matCellDef="let row">{{ row.paymentTypeName ?? '-' }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="channel">
+                    <th mat-header-cell *matHeaderCellDef>{{ 'labels.dayClosing.channel' | translate }}</th>
+                    <td mat-cell *matCellDef="let row">
+                      {{ (row.channel === 'CASH' ? 'labels.dayClosing.cash' : 'labels.dayClosing.bank') | translate }}
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="gross">
+                    <th mat-header-cell *matHeaderCellDef class="num">{{ 'labels.dayClosing.gross' | translate }}</th>
+                    <td mat-cell *matCellDef="let row" class="num">{{ row.gross | number: '1.2-2' }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="payoff">
+                    <th mat-header-cell *matHeaderCellDef class="num">{{ 'labels.dayClosing.payoff' | translate }}</th>
+                    <td mat-cell *matCellDef="let row" class="num">{{ row.payoff | number: '1.2-2' }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="fee">
+                    <th mat-header-cell *matHeaderCellDef class="num">{{ 'labels.dayClosing.fee' | translate }}</th>
+                    <td mat-cell *matCellDef="let row" class="num">{{ row.fee | number: '1.2-2' }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="net">
+                    <th mat-header-cell *matHeaderCellDef class="num">{{ 'labels.dayClosing.net' | translate }}</th>
+                    <td mat-cell *matCellDef="let row" class="num">{{ row.net | number: '1.2-2' }}</td>
+                  </ng-container>
+                  <tr mat-header-row *matHeaderRowDef="columnsFor(section.key)"></tr>
+                  <tr mat-row *matRowDef="let row; columns: columnsFor(section.key)"></tr>
+                </table>
+              } @else {
+                <p class="empty">{{ 'labels.dayClosing.noTransactions' | translate }}</p>
+              }
+            </mat-tab>
+          }
+        </mat-tab-group>
+      </mat-card-content>
+    </mat-card>
+  }
+</div>
+
+<!-- One reconciliation card: loan side vs account side, the difference, and what it means. -->
+<ng-template
+  #check
+  let-title="title"
+  let-loanLabel="loanLabel"
+  let-loan="loan"
+  let-accountLabel="accountLabel"
+  let-account="account"
+  let-diff="diff"
+  let-lines="lines"
+>
+  <mat-card class="check-card">
+    <mat-card-content>
+      <h3>{{ title | translate }}</h3>
+      <table class="amounts">
+        <tr>
+          <th></th>
+          <th class="num">{{ 'labels.dayClosing.cash' | translate }}</th>
+          <th class="num">{{ 'labels.dayClosing.bank' | translate }}</th>
+          <th class="num">{{ 'labels.dayClosing.total' | translate }}</th>
+        </tr>
+        <tr>
+          <td>{{ loanLabel | translate }}</td>
+          <td class="num">{{ loan.cash | number: '1.2-2' }}</td>
+          <td class="num">{{ loan.bank | number: '1.2-2' }}</td>
+          <td class="num">{{ loan.total | number: '1.2-2' }}</td>
+        </tr>
+        <tr>
+          <td>{{ accountLabel | translate }}</td>
+          <td class="num">{{ account.cash | number: '1.2-2' }}</td>
+          <td class="num">{{ account.bank | number: '1.2-2' }}</td>
+          <td class="num">{{ account.total | number: '1.2-2' }}</td>
+        </tr>
+        <tr class="diff">
+          <td>{{ 'labels.dayClosing.difference' | translate }}</td>
+          <td class="num" [class.mismatch]="diff.cash !== 0">{{ diff.cash | number: '1.2-2' }}</td>
+          <td class="num" [class.mismatch]="diff.bank !== 0">{{ diff.bank | number: '1.2-2' }}</td>
+          <td class="num" [class.mismatch]="diff.total !== 0">{{ diff.total | number: '1.2-2' }}</td>
+        </tr>
+      </table>
+      <ul class="check-lines">
+        @for (line of lines; track line.channel) {
+          <li [class.ok]="line.ok" [class.mismatch]="!line.ok">
+            <strong>{{ 'labels.dayClosing.' + line.channel | translate }}:</strong> {{ line.text }}
+          </li>
+        }
+      </ul>
+    </mat-card-content>
+  </mat-card>
+</ng-template>

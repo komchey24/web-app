@@ -1,0 +1,87 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.day-closing {
+  padding: 16px;
+}
+
+.toolbar-card {
+  margin-bottom: 16px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.hint {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-left: 4px solid #f9a825;
+  background: rgb(249 168 37 / 12%);
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 16px 0;
+
+  .check-card {
+    flex: 1 1 420px;
+  }
+}
+
+.amounts {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 6px 8px;
+  }
+
+  th {
+    font-weight: 500;
+    opacity: 0.7;
+  }
+
+  .diff td {
+    border-top: 1px solid rgb(128 128 128 / 40%);
+    font-weight: 500;
+  }
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.mismatch {
+  color: #e53935;
+}
+
+.ok {
+  color: #43a047;
+}
+
+.check-lines {
+  margin: 12px 0 0;
+  padding-left: 18px;
+}
+
+.transactions {
+  width: 100%;
+}
+
+.empty {
+  padding: 16px;
+  opacity: 0.7;
+}

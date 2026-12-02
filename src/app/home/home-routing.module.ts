@@ -17,6 +17,7 @@ import { Route } from '../core/route/route.service';
 import { HomeComponent } from './home.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { ReportingDashboardComponent } from './reporting-dashboard/reporting-dashboard.component';
+import { DayClosingComponent } from './day-closing/day-closing.component';
 
 /** Custom Resolvers */
 import { OfficesResolver } from '../accounting/common-resolvers/offices.resolver';
@@ -46,6 +47,11 @@ const routes: Routes = [
       path: 'reporting-dashboard',
       component: ReportingDashboardComponent,
       data: { title: 'Reporting Dashboard', breadcrumb: 'Reporting Dashboard' }
+    },
+    {
+      path: 'day-closing',
+      component: DayClosingComponent,
+      data: { title: 'Daily Closing', breadcrumb: 'Daily Closing' }
     }
   ])
 ];
