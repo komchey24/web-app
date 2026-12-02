@@ -28,6 +28,11 @@
       </span>
     </span>
   }
+  <span>
+    <button mat-raised-button color="primary" (click)="editNote()">
+      <fa-icon icon="sticky-note" class="m-r-10"></fa-icon>{{ 'labels.heading.Edit Note' | translate }}
+    </button>
+  </span>
   @if (!transactionData.reversed && transactionData.transactionType.amountHold) {
     <span>
       <button

@@ -336,6 +336,23 @@ export class SavingsService {
   }
 
   /**
+   * Sets the note of a savings transaction, editing its existing note if it has one.
+   * Only one note per transaction: the transaction list joins m_note, so a second note would duplicate the row.
+   * @param transactionId Savings transaction Id
+   * @param note Note text
+   */
+  saveSavingsTransactionNote(transactionId: string, note: string): Observable<any> {
+    const url = `/savingsTransactions/${transactionId}/notes`;
+    return this.http
+      .get<any[]>(url)
+      .pipe(
+        switchMap((notes) =>
+          notes.length ? this.http.put(`${url}/${notes[0].id}`, { note }) : this.http.post(url, { note })
+        )
+      );
+  }
+
+  /**
    * @param savingAccountId Savings Id
    * @returns The notes for particular loan
    */

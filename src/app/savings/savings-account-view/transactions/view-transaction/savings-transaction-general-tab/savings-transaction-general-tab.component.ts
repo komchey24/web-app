@@ -6,7 +6,10 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
+import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
+import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -43,6 +46,8 @@ export class SavingsTransactionGeneralTabComponent {
   dialog = inject(MatDialog);
   private settingsService = inject(SettingsService);
   private destroyRef = inject(DestroyRef);
+  private translateService = inject(TranslateService);
+  private cdr = inject(ChangeDetectorRef);
 
   accountId: string;
   transactionId: string;
@@ -98,6 +103,35 @@ export class SavingsTransactionGeneralTabComponent {
           });
       }
     });
+  }
+
+  editNote(): void {
+    const data = {
+      title: this.translateService.instant('labels.heading.Edit Note'),
+      layout: { addButtonText: 'Submit' },
+      formfields: [
+        new InputBase({
+          controlName: 'note',
+          label: this.translateService.instant('labels.inputs.Note'),
+          value: this.transactionData.note || '',
+          type: 'text',
+          required: true
+        })
+      ]
+    };
+    this.dialog
+      .open(FormDialogComponent, { data })
+      .afterClosed()
+      .subscribe((response: any) => {
+        if (!response?.data) {
+          return;
+        }
+        const note = response.data.value.note;
+        this.savingsService.saveSavingsTransactionNote(this.transactionData.id, note).subscribe(() => {
+          this.transactionData = { ...this.transactionData, note };
+          this.cdr.markForCheck();
+        });
+      });
   }
 
   transactionColor(): string {
