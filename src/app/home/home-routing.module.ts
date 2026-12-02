@@ -18,6 +18,7 @@ import { HomeComponent } from './home.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { ReportingDashboardComponent } from './reporting-dashboard/reporting-dashboard.component';
 import { DayClosingComponent } from './day-closing/day-closing.component';
+import { FundingTransactionsComponent } from './funding-transactions/funding-transactions.component';
 
 /** Custom Resolvers */
 import { OfficesResolver } from '../accounting/common-resolvers/offices.resolver';
@@ -52,6 +53,11 @@ const routes: Routes = [
       path: 'day-closing',
       component: DayClosingComponent,
       data: { title: 'Daily Closing', breadcrumb: 'Daily Closing' }
+    },
+    {
+      path: 'funding-transactions',
+      component: FundingTransactionsComponent,
+      data: { title: 'Deposit / Withdraw', breadcrumb: 'Deposit / Withdraw' }
     }
   ])
 ];

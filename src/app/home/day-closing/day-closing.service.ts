@@ -21,4 +21,9 @@ export class DayClosingService {
   getDayClosing(date: string): Observable<DayClosing> {
     return this.http.get<DayClosing>('/dayclosing', { params: { date } });
   }
+
+  /** Savings account header and balance only (no transaction history). */
+  getSavingsAccount(accountId: number): Observable<any> {
+    return this.http.get(`/savingsaccounts/${accountId}`);
+  }
 }

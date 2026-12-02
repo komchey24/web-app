@@ -4714,6 +4714,21 @@
       "validationSaved": "Validation data saved successfully.",
       "workingCapitalDiscountUpdated": "Working capital discount was updated successfully."
     },
+    "fundingTransactions": {
+      "title": "Deposit / Withdraw",
+      "deposit": "Deposit",
+      "withdrawal": "Withdrawal",
+      "date": "Date",
+      "amount": "Amount",
+      "amountRequired": "Enter an amount greater than 0",
+      "paymentType": "Payment type",
+      "note": "Note",
+      "bookDeposit": "Book deposit",
+      "bookWithdrawal": "Book withdrawal",
+      "booked": "Transaction booked",
+      "bookingsOn": "Deposits and withdrawals on this date",
+      "type": "Type"
+    },
     "dayClosing": {
       "title": "Daily Closing",
       "closingDate": "Closing date",

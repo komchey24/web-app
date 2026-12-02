@@ -1,0 +1,128 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="funding">
+  @if (isLoading) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  <!-- The two funding accounts: click one to book against it. -->
+  <div class="accounts">
+    @for (account of accounts; track account.channel) {
+      <mat-card
+        class="account-card"
+        [class.selected]="account.channel === form.controls.channel.value"
+        (click)="form.controls.channel.setValue(account.channel)"
+      >
+        <mat-card-content>
+          <div class="account-label">
+            {{ (account.channel === 'CASH' ? 'labels.dayClosing.cash' : 'labels.dayClosing.bank') | translate }}
+          </div>
+          <div class="account-name">{{ account.name }} · {{ account.accountNo }}</div>
+          <div class="account-balance">{{ account.balance | number: '1.2-2' }} {{ account.currencyCode }}</div>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+
+  <mat-card>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()" class="booking-form">
+        <mat-button-toggle-group formControlName="command" class="command">
+          <mat-button-toggle value="deposit">{{ 'labels.fundingTransactions.deposit' | translate }}</mat-button-toggle>
+          <mat-button-toggle value="withdrawal">{{
+            'labels.fundingTransactions.withdrawal' | translate
+          }}</mat-button-toggle>
+        </mat-button-toggle-group>
+
+        <div class="fields">
+          <mat-form-field>
+            <mat-label>{{ 'labels.fundingTransactions.date' | translate }}</mat-label>
+            <input matInput [matDatepicker]="bookingDatePicker" [max]="maxDate" formControlName="transactionDate" />
+            <mat-datepicker-toggle matSuffix [for]="bookingDatePicker"></mat-datepicker-toggle>
+            <mat-datepicker #bookingDatePicker></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>{{ 'labels.fundingTransactions.amount' | translate }}</mat-label>
+            <input matInput type="number" min="0" formControlName="transactionAmount" />
+            @if (form.controls.transactionAmount.touched && form.controls.transactionAmount.invalid) {
+              <mat-error>{{ 'labels.fundingTransactions.amountRequired' | translate }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>{{ 'labels.fundingTransactions.paymentType' | translate }}</mat-label>
+            <mat-select formControlName="paymentTypeId">
+              @for (type of paymentTypes; track type.id) {
+                <mat-option [value]="type.id">{{ type.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field class="note">
+            <mat-label>{{ 'labels.fundingTransactions.note' | translate }}</mat-label>
+            <input matInput formControlName="note" />
+          </mat-form-field>
+        </div>
+
+        <button mat-raised-button color="primary" type="submit" [disabled]="isSubmitting || !selectedAccount">
+          {{
+            (form.controls.command.value === 'deposit'
+              ? 'labels.fundingTransactions.bookDeposit'
+              : 'labels.fundingTransactions.bookWithdrawal'
+            ) | translate
+          }}
+          @if (selectedAccount) {
+            —
+            {{ (selectedAccount.channel === 'CASH' ? 'labels.dayClosing.cash' : 'labels.dayClosing.bank') | translate }}
+          }
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="bookings-card">
+    <mat-card-content>
+      <h3>{{ 'labels.fundingTransactions.bookingsOn' | translate }}</h3>
+      @if (bookings.length) {
+        <table mat-table [dataSource]="bookings" class="bookings">
+          <ng-container matColumnDef="section">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.fundingTransactions.type' | translate }}</th>
+            <td mat-cell *matCellDef="let row">
+              {{
+                (row.section === 'DEPOSIT'
+                  ? 'labels.fundingTransactions.deposit'
+                  : 'labels.fundingTransactions.withdrawal'
+                ) | translate
+              }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="channel">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.dayClosing.account' | translate }}</th>
+            <td mat-cell *matCellDef="let row">
+              {{ (row.channel === 'CASH' ? 'labels.dayClosing.cash' : 'labels.dayClosing.bank') | translate }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="paymentTypeName">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.dayClosing.paymentType' | translate }}</th>
+            <td mat-cell *matCellDef="let row">{{ row.paymentTypeName ?? '-' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="net">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ 'labels.fundingTransactions.amount' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="num">{{ row.net | number: '1.2-2' }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="bookingColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: bookingColumns"></tr>
+        </table>
+      } @else {
+        <p class="empty">{{ 'labels.dayClosing.noTransactions' | translate }}</p>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

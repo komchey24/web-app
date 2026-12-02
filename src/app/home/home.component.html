@@ -19,6 +19,12 @@
       {{ 'labels.dayClosing.title' | translate }}
     </button>
   </div>
+  <div class="in-block" *mifosxHasPermission="'READ_DAYCLOSING'">
+    <button mat-raised-button color="primary" [routerLink]="['/funding-transactions']">
+      <fa-icon icon="money-bill-wave" class="m-r-10"></fa-icon>
+      {{ 'labels.fundingTransactions.title' | translate }}
+    </button>
+  </div>
 </div>
 
 <div class="container">
