@@ -36,7 +36,96 @@
   }
 }
 
-.select-row:hover {
+.select-row {
   cursor: pointer;
-  font-weight: 800;
+
+  td {
+    transition: background-color 120ms ease;
+  }
+
+  &:hover td {
+    background-color: rgb(0 0 0 / 4%);
+  }
+}
+
+// Money direction: blue = money in (deposits, interest), red = money out (withdrawals, fees).
+tr.txn-in {
+  --txn-color: #1565c0;
+  --txn-tint: rgb(21 101 192 / 5%);
+  --txn-tint-strong: rgb(21 101 192 / 12%);
+}
+
+tr.txn-out {
+  --txn-color: #c62828;
+  --txn-tint: rgb(198 40 40 / 5%);
+  --txn-tint-strong: rgb(198 40 40 / 12%);
+}
+
+tr.txn-in,
+tr.txn-out {
+  td {
+    background-color: var(--txn-tint);
+  }
+
+  td:first-child {
+    box-shadow: inset 4px 0 0 var(--txn-color);
+  }
+
+  &:hover td {
+    background-color: var(--txn-tint-strong);
+  }
+
+  .txn-amount {
+    color: var(--txn-color);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .txn-icon {
+    color: var(--txn-color);
+    background-color: var(--txn-tint-strong);
+  }
+}
+
+// Reversed rows step back so red only ever means money out.
+tr.txn-reversed td {
+  color: var(--md-sys-color-on-surface-variant, #44474e);
+  opacity: 0.6;
+}
+
+.txn-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.txn-icon {
+  width: 24px;
+  height: 24px;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: center;
+  border-radius: 50%;
+}
+
+.txn-empty {
+  opacity: 0.35;
+}
+
+:host-context(.dark-theme) {
+  tr.txn-in {
+    --txn-color: #64b5f6;
+    --txn-tint: rgb(100 181 246 / 8%);
+    --txn-tint-strong: rgb(100 181 246 / 18%);
+  }
+
+  tr.txn-out {
+    --txn-color: #ef9a9a;
+    --txn-tint: rgb(239 154 154 / 8%);
+    --txn-tint-strong: rgb(239 154 154 / 18%);
+  }
+
+  .select-row:hover td {
+    background-color: rgb(255 255 255 / 6%);
+  }
 }

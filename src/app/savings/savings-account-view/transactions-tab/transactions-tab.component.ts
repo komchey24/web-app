@@ -39,7 +39,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { Currency } from 'app/shared/models/general.model';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatButton, MatIconButton } from '@angular/material/button';
-import { ExternalIdentifierComponent } from '../../../shared/external-identifier/external-identifier.component';
 import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
 import { MatIcon } from '@angular/material/icon';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -68,7 +67,6 @@ import { TranslateService } from '@ngx-translate/core';
     MatCellDef,
     MatCell,
     NgClass,
-    ExternalIdentifierComponent,
     MatIconButton,
     MatMenuTrigger,
     MatIcon,
@@ -110,7 +108,6 @@ export class TransactionsTabComponent implements OnInit {
     'row',
     'id',
     'date',
-    'externalId',
     'transactionType',
     'note',
     'debit',
@@ -249,6 +246,17 @@ export class TransactionsTabComponent implements OnInit {
     } else {
       return '';
     }
+  }
+
+  /** Row style by money direction: blue for money in, red for money out. */
+  transactionDirection(transaction: SavingsAccountTransaction): string {
+    if (transaction.reversed) {
+      return 'txn-reversed';
+    }
+    if (this.isAccrual(transaction.transactionType)) {
+      return '';
+    }
+    return this.isDebit(transaction.transactionType) ? 'txn-out' : 'txn-in';
   }
 
   undoTransaction(transactionData: SavingsAccountTransaction): void {
