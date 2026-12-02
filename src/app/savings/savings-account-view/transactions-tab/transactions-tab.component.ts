@@ -112,6 +112,7 @@ export class TransactionsTabComponent implements OnInit {
     'date',
     'externalId',
     'transactionType',
+    'note',
     'debit',
     'credit',
     'balance',
