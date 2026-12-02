@@ -7,12 +7,16 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl } from '@angular/forms';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { merge, of } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 
 /** Custom Services */
 import { Dates } from 'app/core/utils/dates';
+import { ClientsService } from 'app/clients/clients.service';
 import { Currency } from 'app/shared/models/general.model';
 import { InputAmountComponent } from '../../../../shared/input-amount/input-amount.component';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
@@ -32,6 +36,7 @@ import { LoanAccountActionsBaseComponent } from '../loan-account-actions-base.co
     ...STANDALONE_SHARED_IMPORTS,
     InputAmountComponent,
     MatSlideToggle,
+    MatCheckbox,
     CdkTextareaAutosize,
     FormatNumberPipe
   ],
@@ -41,6 +46,15 @@ export class DisburseComponent extends LoanAccountActionsBaseComponent implement
   private formBuilder = inject(UntypedFormBuilder);
   private dateUtils = inject(Dates);
   private destroyRef = inject(DestroyRef);
+  private clientsService = inject(ClientsService);
+  private cdr = inject(ChangeDetectorRef);
+
+  /** Client's other active loans that this disbursement can pay off */
+  activeLoans: any[] = [];
+  /** Prepay quote of the loan being paid off, on the disbursement date */
+  prepayAmount: number | null = null;
+  /** Disbursement fees collected in cash at disbursement */
+  disbursementFees = 0;
 
   /** Payment Type Options */
   paymentTypes: any;
@@ -72,6 +86,76 @@ export class DisburseComponent extends LoanAccountActionsBaseComponent implement
     if (this.dataObject.currency) {
       this.currency = this.dataObject.currency;
     }
+    if (this.isLoanProduct) {
+      this.loadActiveLoans();
+      this.watchPayoffQuote();
+    }
+  }
+
+  /** Finds the client's other active loans (payoff candidates). */
+  loadActiveLoans() {
+    this.loanService
+      .getLoanAccountResource(this.loanId, 'charges')
+      .pipe(
+        switchMap((loan: any) => {
+          // fees collected in cash at disbursement come out of what the client is handed
+          this.disbursementFees = (loan.charges || [])
+            .filter(
+              (c: any) =>
+                c.chargeTimeType?.code === 'chargeTimeType.disbursement' &&
+                c.chargePaymentMode?.code === 'chargepaymentmode.regular'
+            )
+            .reduce((sum: number, c: any) => sum + (c.amountOutstanding || 0), 0);
+          return this.clientsService.getClientAccountData(loan.clientId);
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((accounts: any) => {
+        this.activeLoans = (accounts.loanAccounts || []).filter(
+          (loan: any) => loan.status?.active && String(loan.id) !== String(this.loanId)
+        );
+        this.cdr.markForCheck();
+      });
+  }
+
+  /** Re-quotes the selected loan's payoff whenever the loan or the disbursement date changes. */
+  watchPayoffQuote() {
+    const form = this.disbursementLoanForm;
+    merge(form.get('loanIdToClose')!.valueChanges, form.get('actualDisbursementDate')!.valueChanges)
+      .pipe(
+        switchMap(() => {
+          const loanIdToClose = form.value.loanIdToClose;
+          const date = form.value.actualDisbursementDate;
+          this.prepayAmount = null;
+          if (!loanIdToClose || !date) {
+            return of(null);
+          }
+          const transactionDate =
+            date instanceof Date ? this.dateUtils.formatDate(date, this.settingsService.dateFormat) : date;
+          return this.loanService
+            .getLoanPrepayLoanActionTemplate(loanIdToClose, transactionDate)
+            .pipe(catchError(() => of(null)));
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((template: any) => {
+        this.prepayAmount = template?.amount ?? null;
+        this.cdr.markForCheck();
+      });
+  }
+
+  /** Amount that closes the selected loan: its prepay amount plus the payoff charge being added. */
+  get payoffAmount(): number {
+    return (this.prepayAmount || 0) + (Number(this.disbursementLoanForm.value.payoffChargeAmount) || 0);
+  }
+
+  /** Cash actually handed to the client. */
+  get netCash(): number {
+    return (Number(this.disbursementLoanForm.value.transactionAmount) || 0) - this.payoffAmount - this.disbursementFees;
+  }
+
+  togglePayoff(checked: boolean) {
+    this.disbursementLoanForm.patchValue({ loanIdToClose: checked ? this.activeLoans[0].id : null });
   }
 
   /**
@@ -89,7 +173,9 @@ export class DisburseComponent extends LoanAccountActionsBaseComponent implement
       ],
       externalId: '',
       paymentTypeId: '',
-      note: ''
+      note: '',
+      loanIdToClose: null,
+      payoffChargeAmount: ''
     });
     if (this.isWorkingCapital) {
       this.disbursementLoanForm.addControl(
@@ -165,6 +251,14 @@ export class DisburseComponent extends LoanAccountActionsBaseComponent implement
       locale
     };
     payload['transactionAmount'] = payload['transactionAmount'] * 1;
+    if (!payload['loanIdToClose']) {
+      delete payload['loanIdToClose'];
+      delete payload['payoffChargeAmount'];
+    } else if (payload['payoffChargeAmount']) {
+      payload['payoffChargeAmount'] = payload['payoffChargeAmount'] * 1;
+    } else {
+      delete payload['payoffChargeAmount'];
+    }
     if (this.isWorkingCapital) {
       const paymentDetails: Record<string, any> = {};
       if (payload['paymentTypeId']) {

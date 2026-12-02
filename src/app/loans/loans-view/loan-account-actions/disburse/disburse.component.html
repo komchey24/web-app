@@ -39,6 +39,63 @@
           >
           </mifosx-input-amount>
 
+          <!-- Pay off the client's existing active loan from this disbursement -->
+          @if (activeLoans.length === 1) {
+            <mat-checkbox
+              class="m-b-20"
+              [checked]="!!disbursementLoanForm.value.loanIdToClose"
+              (change)="togglePayoff($event.checked)"
+            >
+              {{ 'labels.inputs.Pay off loan' | translate }} {{ activeLoans[0].accountNo }} –
+              {{ activeLoans[0].productName }} ({{ 'labels.inputs.Outstanding' | translate }}:
+              {{ activeLoans[0].loanBalance | formatNumber }})
+            </mat-checkbox>
+          } @else if (activeLoans.length > 1) {
+            <mat-form-field>
+              <mat-label>{{ 'labels.inputs.Pay off existing loan' | translate }}</mat-label>
+              <mat-select formControlName="loanIdToClose">
+                <mat-option [value]="null">{{ 'labels.catalogs.None' | translate }}</mat-option>
+                @for (loan of activeLoans; track loan.id) {
+                  <mat-option [value]="loan.id">
+                    {{ loan.accountNo }} – {{ loan.productName }} ({{ 'labels.inputs.Outstanding' | translate }}:
+                    {{ loan.loanBalance | formatNumber }})
+                  </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          }
+          @if (disbursementLoanForm.value.loanIdToClose) {
+            <mifosx-input-amount
+              [currency]="currency"
+              [inputFormControl]="disbursementLoanForm.controls.payoffChargeAmount"
+              [inputLabel]="'Payoff Charge'"
+            >
+            </mifosx-input-amount>
+
+            @if (prepayAmount !== null) {
+              <!-- Preview: what closes the old loan and what the client walks away with -->
+              <mat-form-field>
+                <mat-label>{{ 'labels.inputs.Payoff Amount (incl. payoff charge)' | translate }}</mat-label>
+                <input matInput [value]="payoffAmount | formatNumber" readonly />
+              </mat-form-field>
+              @if (disbursementFees > 0) {
+                <mat-form-field>
+                  <mat-label>{{ 'labels.inputs.Disbursement Fees' | translate }}</mat-label>
+                  <input matInput [value]="disbursementFees | formatNumber" readonly />
+                </mat-form-field>
+              }
+              <mat-form-field>
+                <mat-label>{{ 'labels.inputs.Net Cash to Client' | translate }}</mat-label>
+                <input matInput [value]="netCash | formatNumber" readonly />
+                @if (netCash < 0) {
+                  <mat-hint class="mat-error">
+                    {{ 'labels.inputs.Payoff exceeds the disbursement amount' | translate }}
+                  </mat-hint>
+                }
+              </mat-form-field>
+            }
+          }
+
           @if (isLoanProduct) {
             <!-- Display Available Disbursement Amount with Over Applied if available -->
             <mat-form-field>
