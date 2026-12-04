@@ -165,6 +165,8 @@ export class WebAppComponent implements OnInit, OnDestroy {
 
     // Setup translations
     this.translateService.addLangs(environment.supportedLanguages.split(','));
+    // keys missing in other locales fall back to English instead of showing raw keys
+    this.translateService.setDefaultLang('en-US');
     if (this.settingsService.language) {
       this.translateService.use(this.settingsService.languageCode);
     } else {

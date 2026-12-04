@@ -61,7 +61,8 @@ export class CustomMissingTranslationHandler implements MissingTranslationHandle
         provide: TranslateLoader,
         useFactory: (httpBackend: HttpBackend, locationStrategy: LocationStrategy) => {
           const http = new HttpClient(httpBackend);
-          return new TranslateHttpLoader(http, `/assets/translations/`, '.json');
+          // build hash busts browser/CDN cache so new keys show after each deploy
+          return new TranslateHttpLoader(http, `/assets/translations/`, `.json?v=${environment.hash}`);
         },
         deps: [
           HttpBackend,
