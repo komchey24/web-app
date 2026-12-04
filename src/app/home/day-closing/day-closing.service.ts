@@ -9,7 +9,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { DayClosing } from './day-closing.model';
+import { DayClosing, DayClosingSignOff } from './day-closing.model';
 
 @Injectable({
   providedIn: 'root'
@@ -20,6 +20,19 @@ export class DayClosingService {
   /** @param date yyyy-MM-dd */
   getDayClosing(date: string): Observable<DayClosing> {
     return this.http.get<DayClosing>('/dayclosing', { params: { date } });
+  }
+
+  /** null (204) when the date is not signed off. @param date yyyy-MM-dd */
+  getSignOff(date: string): Observable<DayClosingSignOff | null> {
+    return this.http.get<DayClosingSignOff | null>('/dayclosing/signoff', { params: { date } });
+  }
+
+  signOff(date: string, note: string | null): Observable<DayClosingSignOff> {
+    return this.http.post<DayClosingSignOff>('/dayclosing/signoff', { note }, { params: { date } });
+  }
+
+  deleteSignOff(date: string): Observable<void> {
+    return this.http.delete<void>('/dayclosing/signoff', { params: { date } });
   }
 
   /** Savings account header and balance only (no transaction history). */

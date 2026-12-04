@@ -4766,7 +4766,16 @@
       "payoff": "Payoff",
       "fee": "Fee",
       "net": "Net",
-      "noTransactions": "No transactions"
+      "noTransactions": "No transactions",
+      "signOff": "Sign-off",
+      "signOffButton": "Sign off",
+      "signedOffBy": "Signed off by {{user}} on {{on}}",
+      "notSignedOff": "This day is not signed off yet.",
+      "note": "Note",
+      "noteRequired": "Explain the differences before signing off.",
+      "undoSignOff": "Undo sign-off",
+      "signOffOf": "the sign-off of {{date}}",
+      "signOffOutdated": "The numbers changed after this day was signed off. Undo the sign-off and sign off again to record the current numbers."
     },
     "cbild": {
       "fields": {

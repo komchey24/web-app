@@ -46,3 +46,16 @@ export interface DayClosing {
   inDifference: DayClosingAmounts;
   transactions: DayClosingTransaction[];
 }
+
+/** GET /dayclosing/signoff: who signed off a date, the differences at that moment and the explanation. */
+export interface DayClosingSignOff {
+  id: number;
+  date: string;
+  outDifference: DayClosingAmounts;
+  inDifference: DayClosingAmounts;
+  note?: string;
+  signedOffById: number;
+  signedOffBy: string;
+  /** UTC, ISO-8601 */
+  signedOffOn: string;
+}

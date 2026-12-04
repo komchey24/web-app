@@ -67,6 +67,49 @@
       ></ng-container>
     </div>
 
+    <mat-card class="signoff-card">
+      <mat-card-content>
+        <h3>{{ 'labels.dayClosing.signOff' | translate }}</h3>
+        @if (signOff) {
+          <p class="signed-off">
+            <fa-icon icon="check"></fa-icon>
+            {{
+              'labels.dayClosing.signedOffBy'
+                | translate: { user: signOff.signedOffBy, on: (signOff.signedOffOn | date: 'medium') }
+            }}
+          </p>
+          @if (signOff.note) {
+            <p class="signoff-note">{{ signOff.note }}</p>
+          }
+          @if (signOffOutdated) {
+            <p class="mismatch">{{ 'labels.dayClosing.signOffOutdated' | translate }}</p>
+          }
+          <button mat-stroked-button color="warn" (click)="undoSignOff()" *mifosxHasPermission="'DELETE_DAYCLOSING'">
+            {{ 'labels.dayClosing.undoSignOff' | translate }}
+          </button>
+        } @else {
+          <ng-container *mifosxHasPermission="'SIGNOFF_DAYCLOSING'">
+            <mat-form-field class="signoff-note-field">
+              <mat-label>{{ 'labels.dayClosing.note' | translate }}</mat-label>
+              <textarea matInput [formControl]="noteControl" maxlength="1000"></textarea>
+              @if (!balanced) {
+                <mat-hint>{{ 'labels.dayClosing.noteRequired' | translate }}</mat-hint>
+              }
+            </mat-form-field>
+            <button
+              mat-raised-button
+              color="primary"
+              [disabled]="isSaving || noteControl.invalid"
+              (click)="submitSignOff()"
+            >
+              {{ 'labels.dayClosing.signOffButton' | translate }}
+            </button>
+          </ng-container>
+          <p class="not-signed-off">{{ 'labels.dayClosing.notSignedOff' | translate }}</p>
+        }
+      </mat-card-content>
+    </mat-card>
+
     <mat-card class="transactions-card">
       <mat-card-content>
         <h3>{{ 'labels.dayClosing.transactions' | translate }}</h3>
