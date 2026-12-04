@@ -36,35 +36,20 @@
   }
 
   <div class="tab-nav-bar">
-    <a
-      #institution
-      class="tab-link"
-      [matMenuTriggerFor]="institutionMenu"
-      #institutionMenuTrigger="matMenuTrigger"
-      tabindex="0"
-      *mifosxHasPermission="['READ_CLIENT', 'READ_GROUP', 'READ_CENTER', 'READ_LOAN']"
-    >
-      <fa-icon class="mr-05" icon="university" size="lg"></fa-icon>
-      {{ 'labels.menus.Institution' | translate }}
+    <a class="tab-link" [routerLink]="['/home']" tabindex="0">
+      <fa-icon class="mr-05" icon="home" size="lg"></fa-icon>
+      {{ 'labels.menus.Home' | translate }}
+    </a>
+    <a class="tab-link" [routerLink]="['/clients']" tabindex="0" *mifosxHasPermission="'READ_CLIENT'">
+      <fa-icon class="mr-05" icon="user" size="lg"></fa-icon>
+      {{ 'labels.menus.Client' | translate }}
+    </a>
+    <a class="tab-link" [routerLink]="['/loans']" tabindex="0" *mifosxHasPermission="'READ_LOAN'">
+      <fa-icon class="mr-05" icon="money-bill-alt" size="lg"></fa-icon>
+      {{ 'labels.menus.Loan' | translate }}
     </a>
 
     <span class="hide-lt-md">
-      <a
-        #accounting
-        class="tab-link accounting-link"
-        [routerLink]="['/accounting']"
-        tabindex="0"
-        *mifosxHasPermission="[
-          'READ_JOURNALENTRY',
-          'READ_GLACCOUNT',
-          'READ_GLCLOSURE',
-          'READ_ACCOUNTINGRULE',
-          'READ_PROVISIONINGCRITERIA'
-        ]"
-      >
-        <fa-icon class="mr-05" icon="money-bill-alt" size="lg"></fa-icon>
-        {{ 'labels.menus.Accounting' | translate }}
-      </a>
       <a
         #reports
         class="tab-link"
@@ -74,7 +59,7 @@
         *mifosxHasPermission="'READ_REPORT'"
       >
         <fa-icon class="mr-05" icon="chart-bar" size="lg"></fa-icon>
-        {{ 'labels.menus.Reports' | translate }}
+        {{ 'labels.menus.Report' | translate }}
       </a>
       <a
         #admin
@@ -87,11 +72,28 @@
         <fa-icon class="mr-05" icon="shield-alt" size="lg"></fa-icon>
         {{ 'labels.menus.Admin' | translate }}
       </a>
-      <a #configWizard class="tab-link" (click)="openDialog()" tabindex="0" *mifosxHasPermission="'READ_CONFIG_WIZARD'">
-        <fa-icon class="mr-05" icon="info" size="lg"></fa-icon>
-        {{ 'labels.menus.Configuration Wizard' | translate }}
-      </a>
     </span>
+
+    <a
+      #institution
+      class="tab-link"
+      [matMenuTriggerFor]="institutionMenu"
+      #institutionMenuTrigger="matMenuTrigger"
+      tabindex="0"
+      *mifosxHasPermission="[
+        'READ_GROUP',
+        'READ_CENTER',
+        'READ_JOURNALENTRY',
+        'READ_GLACCOUNT',
+        'READ_GLCLOSURE',
+        'READ_ACCOUNTINGRULE',
+        'READ_PROVISIONINGCRITERIA',
+        'READ_CONFIG_WIZARD'
+      ]"
+    >
+      <fa-icon class="mr-05" icon="university" size="lg"></fa-icon>
+      {{ 'labels.menus.Institution' | translate }}
+    </a>
   </div>
 
   <span class="toolbar-spacer"></span>
@@ -136,35 +138,32 @@
 </mat-menu>
 
 <mat-menu #institutionMenu="matMenu" [overlapTrigger]="false">
-  <button mat-menu-item routerLink="/clients" tabindex="0" *mifosxHasPermission="'READ_CLIENT'">
-    {{ 'labels.menus.Clients' | translate }}
-  </button>
-  <button mat-menu-item routerLink="/loans" tabindex="0" *mifosxHasPermission="'READ_LOAN'">
-    {{ 'labels.menus.Loans' | translate }}
-  </button>
   <button mat-menu-item routerLink="/groups" tabindex="0" *mifosxHasPermission="'READ_GROUP'">
     {{ 'labels.menus.Groups' | translate }}
   </button>
   <button mat-menu-item routerLink="/centers" tabindex="0" *mifosxHasPermission="'READ_CENTER'">
     {{ 'labels.menus.Centers' | translate }}
   </button>
-  <span class="hide-lt-md">
-    <button
-      mat-menu-item
-      [routerLink]="['/accounting']"
-      tabindex="0"
-      *mifosxHasPermission="[
-        'READ_JOURNALENTRY',
-        'READ_GLACCOUNT',
-        'READ_GLCLOSURE',
-        'READ_ACCOUNTINGRULE',
-        'READ_PROVISIONINGCRITERIA'
-      ]"
-    >
-      {{ 'labels.menus.Accounting' | translate }}
-    </button>
+  <button
+    mat-menu-item
+    [routerLink]="['/accounting']"
+    tabindex="0"
+    *mifosxHasPermission="[
+      'READ_JOURNALENTRY',
+      'READ_GLACCOUNT',
+      'READ_GLCLOSURE',
+      'READ_ACCOUNTINGRULE',
+      'READ_PROVISIONINGCRITERIA'
+    ]"
+  >
+    {{ 'labels.menus.Accounting' | translate }}
+  </button>
+  <button mat-menu-item (click)="openDialog()" tabindex="0" *mifosxHasPermission="'READ_CONFIG_WIZARD'">
+    {{ 'labels.menus.Configuration Wizard' | translate }}
+  </button>
+  <span class="show-lt-md">
     <button mat-menu-item [matMenuTriggerFor]="reportsMenu" tabindex="0" *mifosxHasPermission="'READ_REPORT'">
-      {{ 'labels.menus.Reports' | translate }}
+      {{ 'labels.menus.Report' | translate }}
     </button>
     <button
       mat-menu-item
@@ -252,22 +251,6 @@
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
       {{ 'labels.buttons.Close' | translate }}
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); showPopover(templateAccounting, accounting)">
-      {{ 'labels.buttons.Next' | translate }}
-    </button>
-  </div>
-</ng-template>
-
-<ng-template #templateAccounting let-popover="popover">
-  <h2>{{ 'labels.menus.Accounting' | translate }}</h2>
-  <p class="mw300">{{ 'labels.text.Button for accounting department' | translate }}</p>
-  <div class="layout-row align-end gap-2px responsive-column">
-    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
-      {{ 'labels.buttons.Close' | translate }}
-    </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); showPopover(templateInstitution, institution)">
-      {{ 'labels.buttons.Back' | translate }}
-    </button>
     <button mat-raised-button color="primary" (click)="popover.close(); showPopover(templateReports, reports)">
       {{ 'labels.buttons.Next' | translate }}
     </button>
@@ -281,7 +264,7 @@
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
       {{ 'labels.buttons.Close' | translate }}
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); showPopover(templateAccounting, accounting)">
+    <button mat-raised-button color="primary" (click)="popover.close(); showPopover(templateInstitution, institution)">
       {{ 'labels.buttons.Back' | translate }}
     </button>
     <button mat-raised-button color="primary" (click)="popover.close(); showPopover(templateAdmin, admin)">
@@ -317,26 +300,6 @@
     <button
       mat-raised-button
       color="primary"
-      (click)="popover.close(); showPopover(templateConfigWizard, configWizard)"
-    >
-      {{ 'labels.buttons.Next' | translate }}
-    </button>
-  </div>
-</ng-template>
-
-<ng-template #templateConfigWizard let-popover="popover">
-  <h2>{{ 'labels.menus.Configuration Wizard' | translate }}</h2>
-  <p class="mw300">{{ 'labels.text.Initial setup and application tour' | translate }}</p>
-  <div class="layout-row align-end gap-2px responsive-column">
-    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
-      {{ 'labels.buttons.Close' | translate }}
-    </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); showPopover(templateSelfService, selfService)">
-      {{ 'labels.buttons.Back' | translate }}
-    </button>
-    <button
-      mat-raised-button
-      color="primary"
       (click)="popover.close(); showPopover(templateGlobalSearch, globalSearch)"
     >
       {{ 'labels.buttons.Next' | translate }}
@@ -351,11 +314,7 @@
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
       {{ 'labels.buttons.Close' | translate }}
     </button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="popover.close(); showPopover(templateConfigWizard, configWizard)"
-    >
+    <button mat-raised-button color="primary" (click)="popover.close(); showPopover(templateSelfService, selfService)">
       {{ 'labels.buttons.Back' | translate }}
     </button>
     <button

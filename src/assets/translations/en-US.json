@@ -3426,7 +3426,11 @@
       "Approve Additional Shares": "Approve Additional Shares",
       "Reject Additional Shares": "Reject Additional Shares",
       "Reporting Dashboard": "Reporting Dashboard",
-      "Repay Loan": "Repay Loan"
+      "Repay Loan": "Repay Loan",
+      "Home": "Home",
+      "Client": "Client",
+      "Loan": "Loan",
+      "Report": "Report"
     },
     "placeholders": {
       "# Remittance": "# Remittance",
