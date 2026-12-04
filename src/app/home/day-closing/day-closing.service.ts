@@ -6,9 +6,11 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { SKIP_GLOBAL_ERROR_HANDLER } from 'app/core/http/error-handler.interceptor';
 import { DayClosing, DayClosingSignOff } from './day-closing.model';
 
 @Injectable({
@@ -22,9 +24,17 @@ export class DayClosingService {
     return this.http.get<DayClosing>('/dayclosing', { params: { date } });
   }
 
-  /** null (204) when the date is not signed off. @param date yyyy-MM-dd */
+  /**
+   * null when the date is not signed off (204) or the lookup fails (e.g. backend without sign-off), so the
+   * reconciliation still shows. @param date yyyy-MM-dd
+   */
   getSignOff(date: string): Observable<DayClosingSignOff | null> {
-    return this.http.get<DayClosingSignOff | null>('/dayclosing/signoff', { params: { date } });
+    return this.http
+      .get<DayClosingSignOff | null>('/dayclosing/signoff', {
+        params: { date },
+        context: new HttpContext().set(SKIP_GLOBAL_ERROR_HANDLER, true)
+      })
+      .pipe(catchError(() => of(null)));
   }
 
   signOff(date: string, note: string | null): Observable<DayClosingSignOff> {
